@@ -1,0 +1,41 @@
+# Rules for generated insights. Evaluated for every ordered pair of months (selected vs baseline).
+# Deterministic: no LLM at runtime, zero tokens per page view (DECISIONS #4).
+# `type` picks the evaluator in etl/insights.py; a new rule of an existing type is YAML only.
+defaults:
+  min_volume: 100          # ignore driver segments smaller than this many orders (in both months)
+rules:
+  - id: revenue_change
+    type: revenue_change
+    metric: revenue
+    always_show: true
+    explain: volume_vs_aov  # split the change into an orders effect and an AOV effect
+    section: track
+  - id: return_rate_change
+    type: rate_change
+    metric: return_rate
+    threshold_rel: 0.05     # show if the rate moved 5%+ relative
+    severity: {critical: 0.15, warning: 0.0}
+    drivers: [category, size]
+    section: loss
+  - id: cancellation_rate_change
+    type: rate_change
+    metric: cancellation_rate
+    threshold_rel: 0.05
+    severity: {critical: 0.15, warning: 0.0}
+    drivers: [category, size]
+    section: loss
+  - id: category_movers
+    type: segment_movers
+    metric: revenue
+    by: category
+    label: categories       # plural used in the headline
+    min_baseline_revenue: 1000000
+    warn_below: -0.10       # worst mover at -10% or worse is a warning
+    section: growth
+  - id: channel_cancel_gap
+    type: rate_gap
+    metric: cancellation_rate
+    by: fulfilment
+    compare: [Merchant, Amazon]   # [subject, reference]
+    warn_ratio: 1.3
+    section: fulfil

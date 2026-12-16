@@ -1,0 +1,31 @@
+---
+import '../styles/dashboard.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'An operations dashboard for an e-commerce business: revenue, cancellations, fulfilment and growth.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      // Theme before first paint: saved choice, else the system setting. No tracking, local only.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

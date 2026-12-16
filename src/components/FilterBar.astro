@@ -1,0 +1,38 @@
+---
+// Compare picker and filters (DECISIONS #7). Options come from the published data, so a new category or
+// channel shows up without a code change.
+import { CATEGORIES, CHANNELS, MONTHS, SERVICE_LEVELS, mShort } from '../lib/data';
+import { DEFAULTS } from '../lib/model';
+
+interface Props { rail?: boolean }
+const { rail = false } = Astro.props;
+---
+<div class="bar" role="group" aria-label="Compare and filter" data-rail={rail ? '' : undefined}>
+  <label>Compare
+    <span class="cmp">
+      <select id="cm" aria-label="Selected month">
+        {MONTHS.map((m) => <option value={m} selected={m === DEFAULTS.cm}>{mShort(m)}</option>)}
+      </select>
+      <span>vs</span>
+      <select id="bm" aria-label="Baseline month">
+        {MONTHS.map((m) => <option value={m} selected={m === DEFAULTS.bm}>{mShort(m)}</option>)}
+      </select>
+    </span>
+  </label>
+  <label>Category
+    <select id="f-c"><option value="">All</option>{CATEGORIES.map((c) => <option value={c}>{c}</option>)}</select>
+  </label>
+  <label>Fulfilment
+    <select id="f-f"><option value="">All</option>{CHANNELS.map((c) => <option value={c}>{c}</option>)}</select>
+  </label>
+  <label>Customer
+    <select id="f-b2b"><option value="">All</option><option value="true">B2B</option><option value="false">B2C</option></select>
+  </label>
+  <label>Promotion
+    <select id="f-promo"><option value="">All</option><option value="true">With promo</option><option value="false">No promo</option></select>
+  </label>
+  <label>Service level
+    <select id="f-sl"><option value="">All</option>{SERVICE_LEVELS.map((c) => <option value={c}>{c}</option>)}</select>
+  </label>
+  <button id="reset" type="button">Reset filters</button>
+</div>

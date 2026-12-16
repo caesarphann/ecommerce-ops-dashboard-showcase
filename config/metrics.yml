@@ -1,0 +1,49 @@
+# Single source of truth for metric definitions. Shown on the page under "How these are defined".
+# Status groups that are not revenue (DECISIONS #5). Rates count distinct orders with a line in the group.
+revenue_excludes: [Cancelled, Returned]
+
+revenue:
+  label: Revenue
+  definition: Sum of amount on order lines that are not cancelled or returned.
+  format: money
+  better: higher
+revenue_7d:
+  label: Revenue, last 7 days
+  definition: Revenue over the last 7 days of the selected month vs the last 7 days of the baseline month.
+  format: money
+  better: higher
+orders:
+  label: Orders
+  definition: Distinct order IDs among revenue lines.
+  format: integer
+  better: higher
+aov:
+  label: AOV
+  definition: Revenue / orders.
+  format: money
+  better: higher
+cancellation_rate:
+  label: Cancellation rate
+  definition: Cancelled orders / all orders.
+  status_group: Cancelled
+  format: rate      # changes shown in percentage points
+  better: lower
+return_rate:
+  label: Return-to-seller rate
+  definition: Returned orders / all orders.
+  status_group: Returned
+  format: rate
+  better: lower
+# Scorecard tiles (in order). Units and revenue lost stay in the variance table only.
+scorecard: [revenue, revenue_7d, orders, aov, cancellation_rate, return_rate]
+# Variance table only (not tiles).
+units:
+  label: Units
+  definition: Sum of quantity on revenue lines.
+  format: integer
+  better: higher
+revenue_lost:
+  label: Revenue lost
+  definition: Sum of amount on cancelled or returned lines (cancelled lines with no amount count as 0).
+  format: money
+  better: lower

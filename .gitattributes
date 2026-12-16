@@ -1,0 +1,2 @@
+# Published JSON is written with LF on every OS (etl/pipeline.py); keep git from converting it on Windows.
+src/data/*.json text eol=lf

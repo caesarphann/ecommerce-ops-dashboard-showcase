@@ -1,0 +1,19 @@
+# Node / Astro
+node_modules/
+dist/
+.astro/
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Data never lives in git (raw + processed live in Cloudflare R2, see DECISIONS.md #2)
+/data/
+*.xlsx
+*.parquet
+# Secrets
+.env
+.env.*
+!.env.example
+.DS_Store

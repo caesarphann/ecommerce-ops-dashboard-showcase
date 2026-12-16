@@ -1,0 +1,64 @@
+# One file per dataset. The pipeline reads this; nothing about the dataset is hard-coded in etl/.
+name: ecommerce-ops
+title: E-commerce operations (Amazon India, Q2 2022)
+source:
+  description: Amazon India sales report, public dataset
+  url: null            # TODO(CP): source URL
+  licence: null        # TODO(CP): licence
+mode: pipeline         # direct | pipeline (hub DECISIONS #11)
+refresh: manual        # manual | daily | hourly
+currency:
+  source: INR
+  display: USD         # labelled only, not converted (DECISIONS #5)
+storage:               # Cloudflare R2 layers (DECISIONS #2)
+  raw: raw/ecommerce-ops/            # immutable, as received, one folder per upload date
+  processed: processed/ecommerce-ops/orders.parquet
+publish_dir: src/data/               # small aggregated JSON, committed
+grain: order_line
+dedupe: exact_row                    # 6 exact duplicate rows in the Q2 2022 file
+schema:                              # source column -> clean name, type
+  Order ID:            {name: order_id, type: str, required: true}
+  Date:                {name: order_date, type: date, required: true}
+  Status:              {name: status_raw, type: str, required: true}
+  Fulfilment:          {name: fulfilment, type: category, allowed: [Amazon, Merchant]}
+  Sales Channel:       {name: sales_channel, type: category}
+  ship-service-level:  {name: ship_service_level, type: category, allowed: [Standard, Expedited]}
+  Style:               {name: style, type: str}
+  SKU:                 {name: sku, type: str, required: true}
+  Category:            {name: category, type: category, normalize: {case: title, map: {Top: Tops}}}
+  Size:                {name: size, type: category}
+  ASIN:                {name: asin, type: str}
+  Courier Status:      {name: courier_status, type: category}
+  Qty:                 {name: qty, type: int, min: 0}
+  currency:            {name: currency, type: category}
+  Amount:              {name: amount, type: float, min: 0, fill_null: 0}
+  ship-city:           {name: ship_city, type: str}
+  ship-state:          {name: ship_state, type: str}
+  ship-postal-code:    {name: ship_postal_code, type: str}
+  ship-country:        {name: ship_country, type: category}
+  promotion-ids:       {name: promotion_ids, type: str}
+  B2B:                 {name: is_b2b, type: bool}
+  fulfilled-by:        {name: fulfilled_by, type: category}
+drop_columns: [index, "Unnamed: 22"]
+period:
+  fold: {"2022-03-31": "2022-04"}   # single March day is folded into April
+status_groups:                       # Amazon never reports "Delivered", so shipped + delivered are combined
+  Shipped / delivered: ["Shipped", "Shipped - Delivered to Buyer", "Shipped - Picked Up", "Shipped - Out for Delivery"]
+  Pending: ["Pending", "Pending - Waiting for Pick Up"]
+  Returned: ["Shipped - Returned to Seller", "Shipped - Returning to Seller", "Shipped - Rejected by Buyer"]
+  Cancelled: ["Cancelled"]
+  Other: ["Shipping", "Shipped - Lost in Transit", "Shipped - Damaged"]   # 14 lines; counted in revenue, shown as Other
+derived:                             # extra columns built from the clean ones (etl/clean.py)
+  has_promo: {from: promotion_ids, rule: not_null}
+dimensions:                          # filter dimensions published in cube.json and daily.json (short key -> column)
+  c: category
+  f: fulfilment
+  b2b: is_b2b
+  promo: has_promo
+  sl: ship_service_level
+publish:
+  top_skus: 15
+  pareto_points: 120
+  catsize_min_lines: 200
+acceptance:
+  reconcile_to_tableau_total: 74672870   # Tableau SUM(Amount); explained in docs/RECONCILIATION.md (DECISIONS #11)

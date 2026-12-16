@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Shell from '../components/Shell.astro';
+import FilterBar from '../components/FilterBar.astro';
+import { meta } from '../lib/data';
+import { TABS, DEFAULTS } from '../lib/model';
+---
+<Base title="Ops Overview · E-commerce operations">
+  <Shell layout="overview">
+    {meta.refreshedAt !== null && (
+      <div slot="tabs" class="tl" id="tabs" role="tablist" aria-label="Sections">
+        <span class="divider" aria-hidden="true"></span>
+        {TABS.map(([k, l]) => (
+          <button type="button" role="tab" data-tab={k} aria-selected={k === DEFAULTS.tab ? "true" : "false"} aria-controls="root" tabindex={k === DEFAULTS.tab ? 0 : -1}>{l}</button>
+        ))}
+      </div>
+    )}
+    {meta.refreshedAt !== null && <FilterBar slot="bar" />}
+    {meta.refreshedAt === null ? (
+      <p class="empty">No data has been published yet. Run <code>python -m etl run</code> to build the dashboard data.</p>
+    ) : (
+      <div id="root" role="tabpanel" aria-label="Section content"></div>
+    )}
+  </Shell>
+</Base>
+<script>
+  import { start } from '../scripts/dashboard';
+  if (document.getElementById('root')) start('overview');
+</script>

@@ -1,0 +1,18 @@
+// Cloudflare Workers static-assets config (hub DECISIONS #8). The site is fully static: no server code.
+// Visitors reach it only through the hub's service binding (DECISIONS #20), so its own workers.dev address and
+// preview addresses are switched off: the pages' links carry the hub's /dashboards/.../live/ prefix.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ecommerce-ops-dashboard",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "observability": { "enabled": false },
+  // Required by Workers Builds' preview command (npx wrangler preview) on PR branches; nothing preview-specific.
+  "previews": {}
+}
